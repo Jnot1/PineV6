@@ -23,26 +23,23 @@ longColor = input.color(color.new(color.green, 0), title="Long Signal Color", gr
 shortColor = input.color(color.new(color.red, 0), title="Short Signal Color", group="Signal Settings")
 
 // ===========================
-// MGMA CALCULATION FUNCTION
+// MGMA CALCULATIONS
 // ===========================
 // McGinley Dynamic Moving Average calculation
-// This function implements the MGMA formula with custom length
-mgmaCalc(src, len) =>
-    var float mg = na
-    mg := na(mg[1]) ? ta.ema(src, len) : mg[1] + (src - mg[1]) / (len * math.pow(src / mg[1], 4))
-    mg
+// Each MGMA line needs its own var variable to maintain proper state
+// Using separate variables prevents state interference when chart moves
 
-// ===========================
-// CALCULATE THREE MGMA LINES
-// ===========================
 // Fast MGMA - most responsive (length = 7)
-fastMGMA = mgmaCalc(source, fastLength)
+var float fastMGMA = na
+fastMGMA := na(fastMGMA[1]) ? ta.ema(source, fastLength) : fastMGMA[1] + (source - fastMGMA[1]) / (fastLength * math.pow(source / fastMGMA[1], 4))
 
 // Base MGMA - medium response (length = 14)
-baseMGMA = mgmaCalc(source, baseLength)
+var float baseMGMA = na
+baseMGMA := na(baseMGMA[1]) ? ta.ema(source, baseLength) : baseMGMA[1] + (source - baseMGMA[1]) / (baseLength * math.pow(source / baseMGMA[1], 4))
 
 // Slow MGMA - least responsive (length = 28)
-slowMGMA = mgmaCalc(source, slowLength)
+var float slowMGMA = na
+slowMGMA := na(slowMGMA[1]) ? ta.ema(source, slowLength) : slowMGMA[1] + (source - slowMGMA[1]) / (slowLength * math.pow(source / slowMGMA[1], 4))
 
 // ===========================
 // PLOT MGMA LINES
