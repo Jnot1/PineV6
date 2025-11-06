@@ -1,0 +1,111 @@
+//@version=6
+indicator(title="MGMA TradingView Signals", shorttitle="MGMA Signals", overlay=true, timeframe="", timeframe_gaps=true)
+
+// ===========================
+// INPUTS
+// ===========================
+// Length inputs for three MGMA calculations
+fastLength = input.int(7, title="Fast MGMA Length", minval=1, group="MGMA Settings")
+baseLength = input.int(14, title="Base MGMA Length", minval=1, group="MGMA Settings")
+slowLength = input.int(28, title="Slow MGMA Length", minval=1, group="MGMA Settings")
+
+// Source input (default is close price)
+source = input.source(close, title="Source", group="MGMA Settings")
+
+// Color inputs for each MGMA line
+fastColor = input.color(color.new(color.green, 0), title="Fast MGMA Color", group="Display Settings")
+baseColor = input.color(color.new(color.blue, 0), title="Base MGMA Color", group="Display Settings")
+slowColor = input.color(color.new(color.red, 0), title="Slow MGMA Color", group="Display Settings")
+
+// Signal display settings
+showSignals = input.bool(true, title="Show Signals", group="Signal Settings")
+longColor = input.color(color.new(color.green, 0), title="Long Signal Color", group="Signal Settings")
+shortColor = input.color(color.new(color.red, 0), title="Short Signal Color", group="Signal Settings")
+
+// ===========================
+// MGMA CALCULATION FUNCTION
+// ===========================
+// McGinley Dynamic Moving Average calculation
+// This function implements the MGMA formula with custom length
+mgmaCalc(src, len) =>
+    var float mg = na
+    mg := na(mg[1]) ? ta.ema(src, len) : mg[1] + (src - mg[1]) / (len * math.pow(src / mg[1], 4))
+    mg
+
+// ===========================
+// CALCULATE THREE MGMA LINES
+// ===========================
+// Fast MGMA - most responsive (length = 7)
+fastMGMA = mgmaCalc(source, fastLength)
+
+// Base MGMA - medium response (length = 14)
+baseMGMA = mgmaCalc(source, baseLength)
+
+// Slow MGMA - least responsive (length = 28)
+slowMGMA = mgmaCalc(source, slowLength)
+
+// ===========================
+// PLOT MGMA LINES
+// ===========================
+// Plot all three MGMA lines with different colors and labels
+plot(fastMGMA, title="Fast MGMA", color=fastColor, linewidth=2)
+plot(baseMGMA, title="Base MGMA", color=baseColor, linewidth=2)
+plot(slowMGMA, title="Slow MGMA", color=slowColor, linewidth=2)
+
+// ===========================
+// SIGNAL CONDITIONS
+// ===========================
+// Long Condition: Fast > Base > Slow (bullish alignment)
+// This indicates an uptrend where faster moving averages are above slower ones
+longCondition = fastMGMA > baseMGMA and baseMGMA > slowMGMA
+
+// Short Condition: Slow > Base > Fast (bearish alignment)
+// This indicates a downtrend where slower moving averages are above faster ones
+shortCondition = slowMGMA > baseMGMA and baseMGMA > fastMGMA
+
+// ===========================
+// SIGNAL TRIGGERS
+// ===========================
+// Trigger signals only on the first bar when condition becomes true
+// This prevents multiple signals while condition remains true
+longSignal = longCondition and not longCondition[1]
+shortSignal = shortCondition and not shortCondition[1]
+
+// ===========================
+// PLOT SIGNALS
+// ===========================
+// Plot triangle below candle for long signals (green)
+plotshape(
+     series=showSignals and longSignal,
+     title="Long Signal",
+     location=location.belowbar,
+     color=longColor,
+     style=shape.triangleup,
+     size=size.small,
+     text="LONG"
+     )
+
+// Plot triangle above candle for short signals (red)
+plotshape(
+     series=showSignals and shortSignal,
+     title="Short Signal",
+     location=location.abovebar,
+     color=shortColor,
+     style=shape.triangledown,
+     size=size.small,
+     text="SHORT"
+     )
+
+// ===========================
+// BACKGROUND HIGHLIGHTING (OPTIONAL)
+// ===========================
+// Highlight background when in long or short condition
+bgcolor(longCondition ? color.new(color.green, 95) : na, title="Long Background")
+bgcolor(shortCondition ? color.new(color.red, 95) : na, title="Short Background")
+
+// ===========================
+// ALERTS
+// ===========================
+// Alert conditions for automated trading or notifications
+alertcondition(longSignal, title="MGMA Long Signal", message="MGMA Long Signal: Fast > Base > Slow")
+alertcondition(shortSignal, title="MGMA Short Signal", message="MGMA Short Signal: Slow > Base > Fast")
