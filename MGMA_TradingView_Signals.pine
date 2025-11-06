@@ -26,19 +26,19 @@ shortColor = input.color(color.new(color.red, 0), title="Short Signal Color", gr
 // MGMA CALCULATIONS
 // ===========================
 // McGinley Dynamic Moving Average calculation
-// Each MGMA line needs its own var variable to maintain proper state
-// Using separate variables prevents state interference when chart moves
+// Each MGMA line calculates bar-by-bar without var to ensure proper recalculation
+// when chart is zoomed, panned, or timeframe changes
 
 // Fast MGMA - most responsive (length = 7)
-var float fastMGMA = na
+fastMGMA = 0.0
 fastMGMA := na(fastMGMA[1]) ? ta.ema(source, fastLength) : fastMGMA[1] + (source - fastMGMA[1]) / (fastLength * math.pow(source / fastMGMA[1], 4))
 
 // Base MGMA - medium response (length = 14)
-var float baseMGMA = na
+baseMGMA = 0.0
 baseMGMA := na(baseMGMA[1]) ? ta.ema(source, baseLength) : baseMGMA[1] + (source - baseMGMA[1]) / (baseLength * math.pow(source / baseMGMA[1], 4))
 
 // Slow MGMA - least responsive (length = 28)
-var float slowMGMA = na
+slowMGMA = 0.0
 slowMGMA := na(slowMGMA[1]) ? ta.ema(source, slowLength) : slowMGMA[1] + (source - slowMGMA[1]) / (slowLength * math.pow(source / slowMGMA[1], 4))
 
 // ===========================
